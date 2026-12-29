@@ -1,7 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { Moon, Sun } from "lucide-react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+
+import { Button } from "@/components/ui/button"
 
 function ThemeProvider({
   children,
@@ -34,8 +37,35 @@ function isTypingTarget(target: EventTarget | null) {
   )
 }
 
-function ThemeHotkey() {
+function useToggleTheme() {
   const { resolvedTheme, setTheme } = useTheme()
+  return React.useCallback(() => {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark")
+  }, [resolvedTheme, setTheme])
+}
+
+function ThemeToggle() {
+  const toggle = useToggleTheme()
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      title="Toggle theme (D)"
+      aria-keyshortcuts="D"
+      onClick={toggle}
+    >
+      <Moon className="dark:hidden" aria-hidden />
+      <Sun className="hidden dark:block" aria-hidden />
+      <span className="sr-only dark:hidden">Switch to dark mode</span>
+      <span className="sr-only hidden dark:block">Switch to light mode</span>
+    </Button>
+  )
+}
+
+function ThemeHotkey() {
+  const toggle = useToggleTheme()
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -55,7 +85,7 @@ function ThemeHotkey() {
         return
       }
 
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+      toggle()
     }
 
     window.addEventListener("keydown", onKeyDown)
@@ -63,9 +93,9 @@ function ThemeHotkey() {
     return () => {
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [resolvedTheme, setTheme])
+  }, [toggle])
 
   return null
 }
 
-export { ThemeProvider }
+export { ThemeProvider, ThemeToggle }
